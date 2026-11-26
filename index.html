@@ -644,6 +644,12 @@ $("#lang").onclick=()=>{lang=lang==="fr"?"en":"fr";try{localStorage.setItem("lan
 render();
 if(hashWork){ try{history.scrollRestoration="manual"}catch(e){}; const toCard=()=>{ const c=document.querySelector(`.card[data-id="${hashWork.id}"]`); (c||$("#work")).scrollIntoView({behavior:"instant",block:"center"}); }; requestAnimationFrame(toCard); addEventListener("load",toCard); openLB(hashWork.id,hashWork.title[lang],hashWork[lang]); }
 else if(cat!=="all"){ try{history.scrollRestoration="manual"}catch(e){}; const toWork=()=>$("#work").scrollIntoView({behavior:"instant"}); requestAnimationFrame(toWork); addEventListener("load",toWork); }
+/* lien direct cliqué alors que la page est déjà ouverte (seul le #… change) : même chose qu'au chargement */
+addEventListener("hashchange",()=>{
+  const h=decodeURIComponent(location.hash.slice(1)), w=W.find(x=>x.id===h);
+  if(w){ cat=w.cat; render(); if(lb.open){ lbv.pause(); lb.close(); } const c=document.querySelector(`.card[data-id="${w.id}"]`); (c||$("#work")).scrollIntoView({behavior:"instant",block:"center"}); openLB(w.id,w.title[lang],w[lang]); }
+  else if(CATS.includes(h)){ if(lb.open) closeLB(); cat=h; render(); $("#work").scrollIntoView({behavior:"instant"}); }
+});
 </script>
 </body>
 </html>

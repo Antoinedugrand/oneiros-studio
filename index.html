@@ -462,6 +462,7 @@ const W = [
  {id:"dead-weight",title:{fr:"Dead Weight",en:"Dead Weight"},kind:"perso",cat:"fiction",dur:"3:32",fr:"Court-métrage réalisé pour le Higgsfield Global Film Festival. Une femme, une voiture, un coffre qui ne devrait pas être plein.",en:"Short film made for the Higgsfield Global Film Festival. A woman, a car, and a trunk that shouldn't be full.",role:{fr:"Réalisation, visuels IA, montage, sound design",en:"Direction, AI visuals, editing, sound design"}},
  {id:"vsl-toeic",title:{fr:"VSL — méthode TOEIC",en:"VSL — TOEIC method"},kind:"test",cat:"vsl",dur:"1:34",fr:"Vidéo de vente d'une méthode de préparation au TOEIC : face caméra, graphiques animés, habillage.",en:"Sales video for a TOEIC prep method: talking head, animated graphics, branding.",role:{fr:"Montage, motion design",en:"Editing, motion design"}},
  {id:"cours-toeic",title:{fr:"Cours en ligne — TOEIC",en:"Online course — TOEIC"},kind:"test",cat:"vsl",dur:"1:20",fr:"Extrait d'un cours en ligne : face caméra et fiches animées.",en:"Online course excerpt: talking head and animated slides.",role:{fr:"Montage, motion design",en:"Editing, motion design"}},
+ {id:"kasper-pub",title:{fr:"Kasper Trading — pub animée IA",en:"Kasper Trading — AI animated ad"},kind:"client",cat:"anim",ratio:"9:16",dur:"1:12",fr:"Pub façon film d'animation 3D pour lancer le Winter Challenge d'une chaîne trading d'environ 300 k abonnés : un épargnant déçu par son banquier, un trader qui l'invite à 3 soirées offertes. Personnages, décors, animation et voix entièrement générés par IA, à partir du script et des photos du client.",en:"3D-animation-style ad launching the Winter Challenge of a ~300k-subscriber trading channel: a saver let down by his banker, a trader who invites him to 3 free evenings. Characters, sets, animation and voices fully generated with AI, from the client's script and photos.",role:{fr:"Direction artistique, personnages et voix IA, animation, montage, sous-titres, sound design",en:"Art direction, AI characters and voices, animation, editing, captions, sound design"}},
  {id:"boulangerie",title:{fr:"La boulangerie",en:"The Bakery"},kind:"perso",cat:"anim",ratio:"1:1",dur:"0:16",fr:"Pub animée pour une boulangerie de quartier.",en:"Animated ad for a local bakery.",role:{fr:"Illustration IA, animation, montage",en:"AI illustration, animation, editing"}},
  {id:"avant-apres",title:{fr:"Brut / monté",en:"Raw vs edited"},kind:"studio",cat:"vertical",ratio:"9:16",dur:"0:23",fr:"Avant/après d'un montage pédagogique : un rush au look log tout plat, puis étalonnage, motion design et sound design. Présentatrice générée par IA.",en:"Before/after of an educational edit: flat log-look footage, then grading, motion design and sound design. AI-generated presenter.",role:{fr:"Visuels IA, étalonnage, motion design, sound design",en:"AI visuals, grading, motion design, sound design"}},
  {id:"nora",title:{fr:"Nora",en:"Nora"},kind:"perso",cat:"vertical",ratio:"9:16",dur:"0:32",fr:"Format court vertical : présentatrice, plans d'illustration, sous-titres animés.",en:"Vertical short: presenter, b-roll, animated captions.",role:{fr:"Visuels IA, montage, sous-titres",en:"AI visuals, editing, captions"}},
@@ -533,12 +534,15 @@ let cat="all";
 /* lien direct vers une catégorie : oneiros-studio.com/#ugc, /#vsl… */
 const hashCat=decodeURIComponent(location.hash.slice(1));
 if(CATS.includes(hashCat)&&hashCat!=="all") cat=hashCat;
+/* lien direct vers une vidéo : oneiros-studio.com/#dead-weight, /#kasper-pub… → sa catégorie, la carte au centre, la vidéo ouverte */
+const hashWork=W.find(w=>w.id===hashCat);
+if(hashWork) cat=hashWork.cat;
 const $=s=>document.querySelector(s);
 const lb=$("#lb"), lbv=$("#lbv");
 
 function card(w,i){
   const b=document.createElement("button");
-  b.className="card"+(i%3===1?" taped":""); b.dataset.ratio=w.ratio||"16:9"; b.dataset.cat=w.cat;
+  b.className="card"+(i%3===1?" taped":""); b.dataset.ratio=w.ratio||"16:9"; b.dataset.cat=w.cat; b.dataset.id=w.id;
   b.style.setProperty("--r",TILT[i%TILT.length]+"deg");
   b.innerHTML=`<div class="thumb"><img loading="lazy" src="posters/${w.id}.jpg" alt=""><video muted loop playsinline preload="none"></video><span class="tag">${T[lang][w.kind]}</span><span class="dur">${w.dur}</span></div><h3>${w.title[lang]}</h3><p>${w[lang]}</p>${w.role?`<div class="role">${w.role[lang]}</div>`:""}`;
   const v=b.querySelector("video");
@@ -637,7 +641,8 @@ $("#reel").addEventListener("click",()=>openLB("showreel","Oneiros — Showreel"
 
 $("#lang").onclick=()=>{lang=lang==="fr"?"en":"fr";try{localStorage.setItem("lang",lang)}catch(e){};render()};
 render();
-if(cat!=="all"){ try{history.scrollRestoration="manual"}catch(e){}; const toWork=()=>$("#work").scrollIntoView({behavior:"instant"}); requestAnimationFrame(toWork); addEventListener("load",toWork); }
+if(hashWork){ try{history.scrollRestoration="manual"}catch(e){}; const toCard=()=>{ const c=document.querySelector(`.card[data-id="${hashWork.id}"]`); (c||$("#work")).scrollIntoView({behavior:"instant",block:"center"}); }; requestAnimationFrame(toCard); addEventListener("load",toCard); openLB(hashWork.id,hashWork.title[lang],hashWork[lang]); }
+else if(cat!=="all"){ try{history.scrollRestoration="manual"}catch(e){}; const toWork=()=>$("#work").scrollIntoView({behavior:"instant"}); requestAnimationFrame(toWork); addEventListener("load",toWork); }
 </script>
 </body>
 </html>
